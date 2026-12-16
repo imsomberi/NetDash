@@ -80,6 +80,36 @@ A screenshot of the settings page is also useful. Save them outside `package/`
 6. For later releases, bump `KPlugin.Version` in `package/metadata.json`, rebuild
    with `./scripts/package.sh`, and add the new archive to the existing product.
 
+## Automating releases with GitHub Actions
+
+The repository includes `.github/workflows/release.yml`. Pushing a tag such as
+`v0.1.0` runs the unit tests, builds the `.plasmoid`, uploads it as a workflow
+artifact and attaches it to a GitHub Release. That part is fully automated.
+
+The final KDE Store upload is **not** automated, because as of December 2026 the
+store has no documented publishing API:
+
+- The KDE Store is an OpenDesktop/OCS site. The OCS specification has a
+  `content/add` endpoint, but the store's web upload requires an interactive
+  login and is protected by an anti-bot challenge (Anubis).
+- The old third-party `YoannDev90/kde-store-publish` GitHub Action is no longer
+  available (the repository returns 404 and its author removed it from their own
+  release workflow).
+- KDE/OpenDesktop are discussing a documented CI/CD publishing API with scoped
+  tokens, but it is not available yet. See the
+  [KDE Discuss proposal](https://discuss.kde.org/t/proposal-official-ci-cd-publishing-workflow-for-kde-store-opendesktop/50377).
+
+So the safe workflow is: tag → GitHub Actions builds and creates a GitHub
+Release → upload that release's `.plasmoid` to the existing KDE Store product
+page. That keeps store credentials out of GitHub and avoids brittle browser
+automation.
+
+If you deliberately choose browser automation instead, it has to drive a real
+logged-in browser (for example Playwright/Firefox) with the store session stored
+as an encrypted GitHub secret. It is fragile, can break whenever the store or
+its anti-bot page changes, and exposes a full account session to the workflow.
+It is not included here.
+
 ## Optional metadata
 
 Once the GitHub repository exists, consider adding these keys to
