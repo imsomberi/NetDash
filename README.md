@@ -90,6 +90,7 @@ docs/                        SPEC.md (source of truth), PLAN.md, TASKS.md
 tests/netdash.test.mjs       Node unit tests for netdash.js (36 tests)
 scripts/test.sh              tests + XML/JSON/config-key checks + qmllint
 scripts/install.sh           install or upgrade the package
+scripts/package.sh           build dist/<id>-<version>.plasmoid for the KDE Store
 ```
 
 ```bash
@@ -101,6 +102,17 @@ plasmawindowed org.kde.netdash          # run the widget in a test window
 `scripts/test.sh` needs `node` (20+), `xmllint`, `python3`, and optionally `qmllint`
 (from Qt 6) for the QML lint check. GitHub Actions runs the unit tests on pushes and
 pull requests.
+
+## Package for the KDE Store
+
+```bash
+./scripts/package.sh
+```
+
+This writes `dist/org.kde.netdash-0.1.0.plasmoid`, checks the archive layout, and
+verifies it installs with `kpackagetool6`. See
+[`docs/KDE_STORE.md`](docs/KDE_STORE.md) for the ready-to-paste listing text,
+screenshot suggestions and upload steps.
 
 Preview/smoke notes:
 
