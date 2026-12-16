@@ -1,0 +1,130 @@
+# NetDash
+
+A small KDE Plasma 6 panel widget that shows the current **download (↓)** and **upload (↑)**
+speed of a network interface, straight from `/proc/net/dev`.
+
+Built and verified against Plasma 6.8.4 / Qt 6.12 on CachyOS, following the Plasma 6 /
+Kirigami style guide (theme colors, `Kirigami.Units`, theme font by default, no custom
+painted background).
+
+## Features
+
+- Live download/upload rates with automatic unit scaling (`B/s` … `TB/s`, or bits mode).
+- **Automatic interface**: follows the kernel default route (`/proc/net/route`), falls back
+  to the busiest non-loopback interface. Or pin any interface.
+- Horizontal panel → single row (`↓ 1.2 MB/s  ↑ 300 kB/s`). Vertical panel → stacked
+  compact readouts (`↓ 1.2M` above `↑ 300k`). Stacked layout also selectable anywhere.
+- Tooltip with active interface, full rates and total received/sent.
+- **Details popup on click** (default): interface state, IPv4 and hardware address,
+  connected VPN interfaces (from NetworkManager's active `vpn`/`wireguard`/`tun`/`tap`
+  connections), current speeds, a speed graph for the last minute and download/upload/
+  total usage for this session, plus an *Open System Monitor* button. The click action
+  can be switched to System Monitor directly or to do nothing.
+- Stable width in the stacked layout; single-row readouts size to their text so there
+  is no large gap between download and upload (tabular figures keep digits aligned).
+- Robust states: missing interface, command failure, counter reset / interface switch.
+
+## Settings
+
+| Setting | Default | Notes |
+|---|---|---|
+| Network interface | Automatic (default route) | Combo of auto + detected non-loopback interfaces |
+| Speed units | Bytes | Bytes (`kB/s`, `MB/s`) or bits (`kbit/s`, `Mbit/s`) |
+| Decimal places | 1 | 0–3 |
+| Refresh interval | 1000 ms | 500–5000 ms |
+| Layout | Stacked (two rows) | Stacked puts download above upload with compact values (`↓ 1.2M`); `Single row` and `Automatic (by panel orientation)` are also available |
+| Arrows | on | Show ↓ / ↑ |
+| Text weight | heavier (demi-bold) | |
+| Font family / size | Plasma theme font | Any installed family, size in pt (0 = theme size) |
+| Horizontal padding | Automatic | Auto = 2 × `smallSpacing` (1 × in vertical panels) |
+| Spacing between readouts / rows | Automatic | Auto = 2 × `smallSpacing` / `smallSpacing / 2` |
+| Download / upload color | Theme | Color button + dialog, reset to theme; custom `#RRGGBB` colors arrow and value |
+| On click | Show details popup | `Show details popup` (toggle the popup), `Open System Monitor`, or `Do nothing` |
+
+## Requirements
+
+- KDE Plasma 6 (developed against Plasma 6.8 / Qt 6.12; the `plasma5support` engine
+  ships with Plasma).
+- `kpackagetool6` for installing/upgrading the package.
+- Optional runtime helpers: `ip` (iproute2) for the popup's IPv4 address, NetworkManager
+  (`nmcli`) for the popup's VPN list, and `plasma-systemmonitor` for the System Monitor
+  action.
+
+## Install
+
+From a clone of this repository:
+
+```bash
+./scripts/install.sh
+```
+
+or manually:
+
+```bash
+kpackagetool6 --type Plasma/Applet --install package     # first time
+kpackagetool6 --type Plasma/Applet --upgrade package     # after changes
+```
+
+Then add it: right-click panel → *Enter Edit Mode* → *Add Widgets* → **NetDash**.
+Remove with `kpackagetool6 --type Plasma/Applet --remove org.kde.netdash`.
+
+After upgrading an already-added widget, reload the shell so it picks up the new package
+and config model: `systemctl --user restart plasma-plasmashell.service` (the panel blinks
+for a second), or remove and re-add the widget.
+
+## Development
+
+```
+package/                     KPackage root (this is what gets installed)
+├── metadata.json
+└── contents/
+    ├── code/netdash.js      pure logic (parse /proc, pick interface, rates, format)
+    ├── config/
+    │   ├── config.qml       ConfigModel — Plasma only finds settings at this path
+    │   └── main.xml         KConfigXT schema (15 keys)
+    └── ui/
+        ├── main.qml         PlasmoidItem: data source, state, layout, tooltip, click
+        ├── NetDashPopup.qml details popup: interface info, graph, session totals
+        └── ConfigGeneral.qml  settings page (Kirigami.ScrollablePage + FormLayout)
+docs/                        SPEC.md (source of truth), PLAN.md, TASKS.md
+tests/netdash.test.mjs       Node unit tests for netdash.js (36 tests)
+scripts/test.sh              tests + XML/JSON/config-key checks + qmllint
+scripts/install.sh           install or upgrade the package
+```
+
+```bash
+./scripts/test.sh                       # everything
+node --test tests/                      # just the logic tests
+plasmawindowed org.kde.netdash          # run the widget in a test window
+```
+
+`scripts/test.sh` needs `node` (20+), `xmllint`, `python3`, and optionally `qmllint`
+(from Qt 6) for the QML lint check. GitHub Actions runs the unit tests on pushes and
+pull requests.
+
+Preview/smoke notes:
+
+- `qmllint` reports only the usual plasmoid noise (`KConfigPropertyMap` dynamic keys and
+  the Plasma-provided global `i18n()`); `scripts/test.sh` rejects any other finding.
+- `font.features` (tabular digits) needs Qt ≥ 6.7; everything else works on any Qt 6.6+
+  Plasma 6 install. Runtime dependencies: `plasma5support` (ships with Plasma 6),
+  `/proc/net/dev`, `/proc/net/route`, and `sh`/`ip` for the popup's interface details;
+  `plasma-systemmonitor` is only needed for the System Monitor action.
+
+## Session usage and graph
+
+- "This session" means since NetDash was loaded (normally since plasmashell started).
+  Totals are accumulated from `/proc/net/dev` deltas per interface, so changing the
+  configured interface or a counter reset does not lose or double-count bytes already
+  seen. Restarting plasmashell / re-adding the widget starts a new session.
+- The graph keeps roughly the last 60 seconds of samples (12–120 points depending on
+  the refresh interval) and is cleared on interface change or counter reset. Its vertical
+  scale is the peak in the visible window; hover the widget for cumulative interface
+  totals.
+- The details popup is a panel applet popup. On the desktop/planar containment Plasma
+  does not provide that popup, so the "Show details popup" click action falls back to
+  opening System Monitor there.
+
+## License
+
+GPL-2.0-or-later
