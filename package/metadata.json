@@ -1,0 +1,20 @@
+{
+    "KPackageStructure": "Plasma/Applet",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "NetDash contributors"
+            }
+        ],
+        "Category": "System Information",
+        "Description": "Shows upload and download speeds for a network interface",
+        "EnabledByDefault": true,
+        "Icon": "network-transmit-receive",
+        "Id": "org.kde.netdash",
+        "License": "GPL-2.0-or-later",
+        "Name": "NetDash",
+        "Version": "0.1.0"
+    },
+    "X-Plasma-API-Minimum-Version": "6.0",
+    "X-Plasma-MainScript": "ui/main.qml"
+}
