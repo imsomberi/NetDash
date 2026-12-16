@@ -114,6 +114,11 @@ verifies it installs with `kpackagetool6`. See
 [`docs/KDE_STORE.md`](docs/KDE_STORE.md) for the ready-to-paste listing text,
 screenshot suggestions and upload steps.
 
+Pushing a tag (`v0.1.0`, `v0.2.0`, …) runs the `Release` GitHub Actions workflow:
+it tests, builds the `.plasmoid`, and attaches it to a GitHub Release. The KDE
+Store upload itself is still manual because the store has no supported publishing
+API yet; see `docs/KDE_STORE.md` for details.
+
 Preview/smoke notes:
 
 - `qmllint` reports only the usual plasmoid noise (`KConfigPropertyMap` dynamic keys and

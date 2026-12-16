@@ -144,5 +144,10 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done & verified
 - [x] `docs/KDE_STORE.md` with category, title, summary, description, tags, license,
       screenshot suggestions, upload steps and optional Website/BugReportUrl metadata.
 - [x] README packaging section; `scripts/test.sh` still green.
+- [x] `.github/workflows/release.yml`: on `v*` tags, run unit tests, build the
+      `.plasmoid`, upload it as a workflow artifact and attach it to a GitHub Release.
+- [x] Documented that store upload cannot be reliably automated: no documented
+      publishing API, Anubis-protected interactive upload, old third-party action gone;
+      recommended tag → GitHub Release → manual store asset upload.
 - [ ] Capture store screenshots and submit the product through the store.kde.org web
       form (requires the maintainer's KDE Store login).

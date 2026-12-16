@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: 2026 NetDash contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+name: Release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run unit tests
+        run: node --test tests/
+      - name: Build .plasmoid
+        run: ./scripts/package.sh
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: netdash-plasmoid
+          path: dist/*.plasmoid
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${GITHUB_REF_NAME}" dist/*.plasmoid \
+            --title "NetDash ${GITHUB_REF_NAME}" \
+            --generate-notes
