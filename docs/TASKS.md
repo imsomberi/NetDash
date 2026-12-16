@@ -135,3 +135,14 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done & verified
       inside each cell plus `itemSpacing` between them. Fix: reserve width only in the
       stacked layout (`999k`); single-row values size to their text (tabular digits
       still keep digit widths uniform).
+
+## 13. KDE Store packaging
+- [x] `scripts/package.sh` builds `dist/org.kde.netdash-0.1.0.plasmoid` from `package/`
+      (metadata.json + contents at archive root), verifies the structure, and installs
+      the archive with `kpackagetool6 --packageroot <temp>` as a smoke test.
+- [x] `dist/` ignored by git; archive is a build artifact.
+- [x] `docs/KDE_STORE.md` with category, title, summary, description, tags, license,
+      screenshot suggestions, upload steps and optional Website/BugReportUrl metadata.
+- [x] README packaging section; `scripts/test.sh` still green.
+- [ ] Capture store screenshots and submit the product through the store.kde.org web
+      form (requires the maintainer's KDE Store login).
