@@ -20,6 +20,7 @@ const NetDash = new Function(
     source.replace(/^\s*\.pragma\s+library\s*$/m, "") +
         "\nreturn { SMOOTHING, MIN_INTERVAL_SECONDS, NBSP, parseSample," +
         " sanitizeInterfaceName, parseInterfaceDetails, parseVpnConnections, splitNmcliTerse," +
+        " parseGeoInfo, countryFlag," +
         " emptySessionUsage, updateSessionUsage," +
         " appendHistory, historyPeak, pickInterface," +
         " emptyRateState, updateRates, formatRate, formatRateCompact, formatBytes, resolveColor };",
@@ -424,6 +425,40 @@ test("historyPeak returns the highest down or up rate", () => {
         { down: 20, up: 400 },
         { down: NaN, up: -5 },
     ]), 400);
+});
+
+// ---------------------------------------------------------------------------
+// parseGeoInfo / countryFlag
+// ---------------------------------------------------------------------------
+
+test("parseGeoInfo reads ipwho.is-shaped replies and normalises the code", () => {
+    assert.deepEqual(
+        NetDash.parseGeoInfo('{"success":true,"country":"Netherlands","country_code":"nl","ip":"203.0.113.7"}'),
+        { name: "Netherlands", code: "NL", ip: "203.0.113.7" });
+    // ip-api spelling is tolerated too.
+    assert.deepEqual(
+        NetDash.parseGeoInfo('{"status":"success","country":"Germany","countryCode":"DE","query":"198.51.100.3"}'),
+        { name: "Germany", code: "DE", ip: "198.51.100.3" });
+});
+
+test("parseGeoInfo rejects failed or malformed replies", () => {
+    const empty = { name: "", code: "", ip: "" };
+    assert.deepEqual(NetDash.parseGeoInfo('{"success":false}'), empty);
+    assert.deepEqual(NetDash.parseGeoInfo('{"status":"fail"}'), empty);
+    assert.deepEqual(NetDash.parseGeoInfo('{"country_code":"NLD"}'), empty);
+    assert.deepEqual(NetDash.parseGeoInfo('{"country_code":"1N"}'), empty);
+    assert.deepEqual(NetDash.parseGeoInfo("not json"), empty);
+    assert.deepEqual(NetDash.parseGeoInfo(""), empty);
+    assert.deepEqual(NetDash.parseGeoInfo(undefined), empty);
+});
+
+test("countryFlag renders regional-indicator flags and rejects bad codes", () => {
+    assert.equal(NetDash.countryFlag("NL"), "\u{1F1F3}\u{1F1F1}");
+    assert.equal(NetDash.countryFlag("de"), "\u{1F1E9}\u{1F1EA}");
+    assert.equal(NetDash.countryFlag(" GB "), "\u{1F1EC}\u{1F1E7}");
+    assert.equal(NetDash.countryFlag("USA"), "");
+    assert.equal(NetDash.countryFlag(""), "");
+    assert.equal(NetDash.countryFlag(undefined), "");
 });
 
 // ---------------------------------------------------------------------------

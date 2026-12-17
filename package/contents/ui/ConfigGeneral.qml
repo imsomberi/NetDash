@@ -26,6 +26,7 @@ Kirigami.ScrollablePage {
     property string cfg_layoutMode: "stacked"
     property alias cfg_showArrows: arrowsBox.checked
     property alias cfg_bold: boldBox.checked
+    property alias cfg_showActivityLight: activityLightBox.checked
 
     property alias cfg_fontSize: fontSizeBox.value
     property string cfg_fontFamily: ""
@@ -39,6 +40,12 @@ Kirigami.ScrollablePage {
 
     property alias cfg_pollInterval: intervalBox.value
     property string cfg_clickAction: "popup"
+
+    property alias cfg_desktopShowInterface: desktopInterfaceBox.checked
+    property alias cfg_desktopShowGraph: desktopGraphBox.checked
+    property alias cfg_desktopShowSessionTotals: desktopTotalsBox.checked
+    property alias cfg_desktopShowVpn: desktopVpnBox.checked
+    property alias cfg_showVpnCountry: vpnCountryBox.checked
 
     // -----------------------------------------------------------------------
     // Helpers & discovered interfaces
@@ -270,6 +277,24 @@ Kirigami.ScrollablePage {
             checked: true
         }
 
+        QQC2.CheckBox {
+            id: activityLightBox
+            Kirigami.FormData.label: i18n("Activity light:")
+            text: i18n("Show a green light that blinks when data is transferred")
+            checked: true
+        }
+
+        QQC2.CheckBox {
+            id: vpnCountryBox
+            Kirigami.FormData.label: i18n("VPN country flag:")
+            text: i18n("Show the VPN exit country's flag where VPNs are listed")
+            checked: true
+
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+            QQC2.ToolTip.text: i18n("Requires curl and an internet connection. While a VPN is connected, the public IP is looked up at ipwho.is (refreshed every 5 minutes) to show its country flag; nothing is sent otherwise.")
+        }
+
         // --- Font ---
         QQC2.ComboBox {
             id: fontBox
@@ -356,6 +381,40 @@ Kirigami.ScrollablePage {
             QQC2.ToolTip.visible: hovered
             QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
             QQC2.ToolTip.text: i18n("The details popup shows interface information, a live speed graph and usage since NetDash started. It is available for panel widgets.")
+        }
+
+        // --- Desktop-only details (no popup exists there) ---
+        Kirigami.Separator {
+            Kirigami.FormData.label: i18n("Desktop")
+            Kirigami.FormData.isSection: true
+        }
+
+        QQC2.CheckBox {
+            id: desktopInterfaceBox
+            Kirigami.FormData.label: i18n("Interface:")
+            text: i18n("Show interface name and state")
+            checked: true
+        }
+
+        QQC2.CheckBox {
+            id: desktopGraphBox
+            Kirigami.FormData.label: i18n("Graph:")
+            text: i18n("Show a mini speed graph")
+            checked: true
+        }
+
+        QQC2.CheckBox {
+            id: desktopTotalsBox
+            Kirigami.FormData.label: i18n("Session totals:")
+            text: i18n("Show downloaded and uploaded this session")
+            checked: false
+        }
+
+        QQC2.CheckBox {
+            id: desktopVpnBox
+            Kirigami.FormData.label: i18n("VPN:")
+            text: i18n("Show connected VPN connections")
+            checked: false
         }
 
         QQC2.Label {
