@@ -9,7 +9,7 @@
         "Category": "System Information",
         "Description": "Shows upload and download speeds for a network interface",
         "EnabledByDefault": true,
-        "Icon": "network-transmit-receive",
+        "Icon": "speedometer",
         "Id": "org.kde.netdash",
         "License": "GPL-2.0-or-later",
         "Name": "NetDash",

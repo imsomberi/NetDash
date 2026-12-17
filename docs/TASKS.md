@@ -216,3 +216,11 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done & verified
 - [x] This section + `docs/PLAN.md` brought back in sync with shipped behavior
       (details-fetch scope, desktop sections in both representations, GeoIP,
       System Monitor detection, Node 26 test invocation, Qt 6.7+ requirement).
+
+## 22. Widget picker icon
+- [x] `KPlugin.Icon`: `network-transmit-receive` → `speedometer`. The old status icon
+      is sparse at picker sizes (and can fall back to a missing-icon document);
+      `speedometer` ships in Breeze's actions theme (scalable SVG) and renders as a
+      gauge dial via `QIcon::fromTheme`. A custom SVG shipped inside the package was
+      rejected: picker/icon lookup is theme-only, so a package-local name would show
+      as missing for KDE Store installs that never run `scripts/install.sh`.
