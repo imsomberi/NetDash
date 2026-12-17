@@ -1,0 +1,22 @@
+# SPDX-FileCopyrightText: 2026 NetDash contributors
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+# Dependabot keeps the GitHub Actions used by the workflows up to date.
+# There are no other dependency ecosystems in this repo: the widget is
+# pure QML/JS with no npm/Python dependencies (tests use Node's built-in
+# test runner, scripts use only the Python standard library).
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    groups:
+      actions-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"
