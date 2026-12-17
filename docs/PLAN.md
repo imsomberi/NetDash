@@ -46,7 +46,12 @@ docs/                            SPEC.md, PLAN.md, TASKS.md
 | Compact single-token values in stacked layout (`1.2M`) | Full `↓ 1.2 MB/s` rows are too wide for ~48 px vertical panels; tooltip keeps full values |
 | Separate `compactRepresentation` + `fullRepresentation` (`NetDashPopup.qml`) | Lets Plasma show the readout inline and the details in its native panel popup when `expanded` is toggled; `clickAction` chooses popup / System Monitor / none |
 | Popup is a component file with explicit properties | Keeps `main.qml` focused on state and lets the popup render standalone in an offscreen smoke test |
-| Details fetched via `sh -c` executable source only while popup is open | Avoids extra work when not used; sanitized interface name prevents injection; 5 s refresh keeps state/IP current |
+| Details fetched via `sh -c` executable source only while popup is open or a desktop detail section needs them | Avoids extra work when not used; sanitized interface name prevents injection; 5 s refresh keeps state/IP current |
+| Activity light = blink timers driven by counter deltas (`activityActive`/`activityBlinkOn`, off after ~1.5 poll intervals) | No animation thread; state is a pure function of recent samples, dim at idle |
+| Desktop details wired into both representations (`compactRepresentation` sections + `NetDashPopup` section visibility) | Plasma shows the full representation as the desktop widget and the compact one only when sized small, so compact-only wiring would make the desktop toggles appear dead; panel popup ignores them |
+| VPN country via `curl` to ipwho.is only while a VPN is listed (5 min refresh, `parseGeoInfo`/`countryFlag` in `netdash.js`) | `nmcli` has no geolocation; HTTPS JSON keeps parsing in the tested pure-JS module; failures degrade to no flag; on by default because Plasma config is per-instance |
+| `plasma-systemmonitor` presence detected once at startup (`command -v`), footer button hidden when absent | The binary is not installed by every distro's Plasma metapackage |
+| Full representation capped at implicit size; graph section `Layout.fillHeight` | Containers that grant extra height (e.g. `plasmawindowed`, desktop grid snap) stretch the graph instead of leaving a gap below the footer |
 | Session totals via per-interface counter deltas in `netdash.js` | Survives interface switch/counter reset without losing or double-counting; unit-tested under Node |
 | `Canvas` graph of last ~60 s from a capped history array | No extra QML module dependency; repaints on new samples / theme colors; tuned via `historyCapacity` from `pollInterval` |
 | `textFromValue`-based "Automatic"/"Theme default" spinbox display | `QQC2.SpinBox` has no `suffix`/`specialValueText` (verified at runtime) |
@@ -65,7 +70,8 @@ docs/                            SPEC.md, PLAN.md, TASKS.md
 
 ## Verification strategy
 
-- **Unit**: `node --test tests/` covers every branch of `netdash.js`.
+- **Unit**: `node --test tests/netdash.test.mjs` covers every branch of `netdash.js`
+  (explicit file: the directory form `node --test tests/` fails on Node 22; CI pins Node 26).
 - **Static**: `qmllint` on all QML; `xmllint` on `main.xml`; `python3 -m json.tool` on metadata.
 - **Render smoke**: load `ConfigGeneral.qml` and `NetDashPopup.qml` with `qml6` (offscreen)
   under a stub `i18n` and `QT_QUICK_CONTROLS_STYLE=org.kde.desktop` to catch binding/layout
@@ -84,5 +90,5 @@ docs/                            SPEC.md, PLAN.md, TASKS.md
 | Interface name in config refers to a device that is gone | Keep it selectable, show `—` + explanatory tooltip |
 | Invalid color strings from hand-edited config | `resolveColor` validates `#RRGGBB`, falls back to theme |
 | Details command unavailable (`sh`/`cat`/`ip` missing or iface gone) | `parseInterfaceDetails` yields empty fields; UI shows "Unknown"/"None" without breaking rates |
-| Qt < 6.7 lacks `font.features` | Target is Plasma 6.8 / Qt 6.12; noted in README |
+| Qt < 6.7 lacks `font.features` (used unconditionally for tabular digits) | Hard requirement: KDE Plasma 6 + Qt 6.7 or newer, stated in README and SPEC; developed against Plasma 6.8 / Qt 6.12 |
 | Config page scroll behavior differs inside Plasma's dialog | `Kirigami.ScrollablePage` + `FormLayout` is the Plasma 6 convention; verified with render smoke test |

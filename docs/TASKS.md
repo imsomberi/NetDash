@@ -151,3 +151,68 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done & verified
       recommended tag → GitHub Release → manual store asset upload.
 - [ ] Capture store screenshots and submit the product through the store.kde.org web
       form (requires the maintainer's KDE Store login).
+
+## 14. Compatibility statement + optional System Monitor
+- [x] README: prominent **Plasma 6 only, Qt 6.7+** requirement (no Plasma 5 / Qt 6.6);
+      `font.features` is unconditional, so Qt 6.6 support was dropped rather than guarded.
+- [x] `main.qml`: detect `plasma-systemmonitor` once at startup (`command -v` via a
+      one-shot executable source) into `systemMonitorAvailable`; `openSystemMonitor()`
+      no-ops without it.
+- [x] `NetDashPopup.qml`: footer row (and its button) hidden when unavailable.
+- [x] `scripts/test.sh` green (36 tests at the time).
+
+## 15. Activity light
+- [x] Small circular green light left of the readouts; blinks (450 ms timers) while
+      samples show new rx/tx bytes, dim at idle; starts only on real counter deltas,
+      not on baseline/reset ticks.
+- [x] `showActivityLight` (Bool, default `true`); 16 config keys at the time.
+
+## 16. Desktop-specific details
+- [x] `onDesktop` = `Planar` form factor. Compact representation gains, under the
+      speeds: interface/state header, session totals, mini Canvas graph, VPN list —
+      each behind its own toggle (`desktopShowInterface/Graph/SessionTotals/Vpn`).
+- [x] Interface details (state/IP/MAC/VPN) now fetched while the popup is open **or**
+      a desktop section needs them (`detailsNeeded()`), previously popup-only.
+- [x] Settings grouped under a Kirigami `Separator` section heading **Desktop**
+      (`FormData.isSection`); row labels shortened accordingly.
+
+## 17. VPN country flag
+- [x] `netdash.js`: `parseGeoInfo` (ipwho.is shape, tolerant of ip-api spellings) and
+      `countryFlag` (regional-indicator emoji); 3 new unit tests (39 total). An early
+      test caught a wrong regional-indicator base offset (`127397` → `0x1F1E6`).
+- [x] `main.qml`: GeoIP lookup via `curl https://ipwho.is/` only while a VPN is listed
+      and the toggle is on (5 min interval); flag + name prefix VPN entries in the
+      desktop section **and** the panel popup.
+- [x] Default flipped to **on** after finding per-instance config: the desktop instance
+      had the toggle on while panel instances (no stored key) fell back to `false` and
+      showed no flag. Verified live: popup renders `🇱🇺 Luxembourg · 2316F_lux_wg (wg0)`.
+
+## 18. Popup bottom-gap fix
+- [x] Cause: container granted 500 px height vs 432 px content; top-anchored column
+      left a 68 px dead gap below the footer button.
+- [x] Fix: content column fills the popup, graph section `Layout.fillHeight` absorbs
+      extra height, `Layout.maximumWidth/Height = implicit` on the popup root.
+      Verified in `plasmawindowed` screenshot; `scripts/package.sh` rebuilt.
+
+## 19. Desktop toggles applied to the full representation
+- [x] Bug: desktop toggles did nothing because Plasma shows the **full**
+      representation as the desktop widget; the toggles were wired only into compact.
+- [x] Fix: `NetDashPopup` section-visibility properties (`interface/graph/session/vpn`),
+      driven by `!onDesktop || desktopShow*` from `main.qml` — panel popup always shows
+      all sections. Verified with a forced-`onDesktop` test copy (graph+totals hidden,
+      interface+VPN retained).
+
+## 20. Tight desktop defaults
+- [x] Defaults: interface **on**, graph **on**, session totals **off**, VPN **off**
+      (speeds always shown) — `main.xml`, QML fallbacks, checkbox defaults, README/SPEC.
+- [x] Measured implicit size with new defaults: 378×355 (was 378×440). Existing
+      instances keep stored geometry until resized/re-added.
+
+## 21. CI on Node 26
+- [x] First push's Tests run failed: `node --test tests/` (directory form) breaks on
+      Node 22. Both workflows now run `node --test tests/netdash.test.mjs` explicitly.
+- [x] `node-version: 26` in `tests.yml` and `release.yml`; actions bumped to v7.
+      CI run on the Node 26 commit: success (39/39).
+- [x] This section + `docs/PLAN.md` brought back in sync with shipped behavior
+      (details-fetch scope, desktop sections in both representations, GeoIP,
+      System Monitor detection, Node 26 test invocation, Qt 6.7+ requirement).
