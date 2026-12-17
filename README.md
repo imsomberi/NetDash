@@ -119,7 +119,7 @@ node --test tests/                      # just the logic tests
 plasmawindowed org.kde.netdash          # run the widget in a test window
 ```
 
-`scripts/test.sh` needs `node` (20+), `xmllint`, `python3`, and optionally `qmllint`
+`scripts/test.sh` needs `node` (26; CI uses 26), `xmllint`, `python3`, and optionally `qmllint`
 (from Qt 6) for the QML lint check. GitHub Actions runs the unit tests on pushes and
 pull requests.
 
