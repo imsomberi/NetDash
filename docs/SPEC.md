@@ -5,7 +5,9 @@
 NetDash is a KDE Plasma 6 panel widget (plasmoid, `org.kde.netdash`) that shows the
 current download and upload speed of a network interface. It is intentionally small:
 one QML widget, one details popup, one config page, one pure-logic JS module, no C++ and
-no extra runtime dependencies beyond Plasma itself.
+no extra runtime dependencies beyond Plasma itself. **Requires KDE Plasma 6 and
+Qt 6.7 or newer** (tabular digits use the Qt 6.7+ `font.features` property); Plasma 5
+and Qt 6.6 or older are not supported.
 
 ## 2. Goals
 
@@ -157,7 +159,9 @@ Config UI rules:
   `Canvas` line graph of the last minute (download
   and upload series, translucent area, three horizontal guide lines, `Peak:` label,
   legend), "This session" Downloaded / Uploaded / Total rows, and an
-  "Open System Monitor" button. Download/upload graph lines use the readout colors;
+  "Open System Monitor" button shown only when `plasma-systemmonitor` is actually
+  installed (detected once at startup via `command -v`; the launcher also no-ops
+  without it). Download/upload graph lines use the readout colors;
   when both are theme defaults the upload line uses `Kirigami.Theme.positiveTextColor`
   to stay distinguishable.
 - Font defaults to `Kirigami.Theme.defaultFont`; text is tabular (`tnum`, Qt ≥ 6.7). In
@@ -190,8 +194,12 @@ Config UI rules:
 - An optional circular activity light sits left of the readouts and blinks with
   `Kirigami.Theme.positiveTextColor` (green in Breeze) when a sample shows new
   received/sent bytes; it goes back to a dim idle state when traffic stops.
-- Sizes: `implicitWidth = content row + 2 × horizontalPadding`, `implicitHeight = content
-  row + vertical padding`, so panels can place it without clipping.
+- Sizes: compact `implicitWidth = details column + 2 × horizontalPadding`,
+  `implicitHeight = details column + vertical padding`, so panels can place it without
+  clipping. The full representation caps its size at its implicit size
+  (`Layout.maximumWidth/Height`), its content column fills it, and the graph section
+  absorbs any extra height a container grants, so no dead gap collects below the
+  footer button.
 - Tooltip: main text names the active interface, sub text lists download/upload/totals.
 - Context menu action "Open System Monitor" is always available. Left click follows
   `clickAction`: toggle the details popup (panel only; on planar/desktop the popup is
