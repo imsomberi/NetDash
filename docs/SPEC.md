@@ -102,6 +102,7 @@ Stored in `contents/config/main.xml`, edited in `contents/ui/ConfigGeneral.qml`.
 | `layoutMode` | String | `stacked` | `stacked` (default), `row`, or `auto`; `auto` = stacked in vertical panels, row in horizontal panels |
 | `showArrows` | Bool | `true` | Show ↓/↑ direction arrows |
 | `bold` | Bool | `true` | Demi-bold value text |
+| `showActivityLight` | Bool | `true` | Small green light that blinks while traffic is seen |
 | `fontFamily` | String | `""` | Empty = Plasma theme font; otherwise a family name |
 | `fontSize` | Int | `0` | 0 = Plasma theme font size; otherwise points |
 | `horizontalPadding` | Int | `-1` | −1 = automatic (`2 × smallSpacing`, or `1 × smallSpacing` in vertical panels); otherwise px |
@@ -111,6 +112,11 @@ Stored in `contents/config/main.xml`, edited in `contents/ui/ConfigGeneral.qml`.
 | `uploadColor` | String | `theme` | `theme` or `#RRGGBB` |
 | `pollInterval` | Int | `1000` | Refresh interval in ms (500–5000) |
 | `clickAction` | String | `popup` | Left click: `popup` (details popup), `systemmonitor` (`plasma-systemmonitor`), or `none` |
+| `desktopShowInterface` | Bool | `true` | Desktop only: interface name/state header above the speeds |
+| `desktopShowGraph` | Bool | `true` | Desktop only: mini last-minute graph under the speeds |
+| `desktopShowSessionTotals` | Bool | `false` | Desktop only: session downloaded/uploaded rows |
+| `desktopShowVpn` | Bool | `false` | Desktop only: connected VPN rows (hidden when none) |
+| `showVpnCountry` | Bool | `true` | Prefix VPN entries (desktop + popup) with the exit country's flag/name; GeoIP via `curl https://ipwho.is/` only while a VPN is listed, refreshed every 5 min. On by default so instances without the key set (e.g. panel instances added before the toggle existed) show the flag; config is per-instance in Plasma |
 
 Color semantics: with `theme`, arrows use `Kirigami.Theme.highlightColor` and values use
 `Kirigami.Theme.textColor`. With a custom `#RRGGBB`, both arrow and value of that readout
@@ -162,8 +168,30 @@ Config UI rules:
 - Layout: `GridLayout` with 2 columns (row mode: `↓ 1.2 MB/s  ↑ 300 kB/s`) or 1 column
   (stacked mode: download above upload, compact tokens). **Stacked is the default**;
   `auto` gives stacked in vertical panels and row in horizontal panels.
-- Sizes: `implicitWidth = layout + 2 × horizontalPadding`, `implicitHeight = layout +
-  vertical padding`, so panels can place it without clipping.
+- On the desktop (`Planar` form factor, where no popup exists) the widget gains
+  optional detail sections, each with its own setting: interface/state header,
+  session totals, a mini graph (last minute, download/upload lines in the readout
+  colors) and connected VPNs. These are wired into **both** representations,
+  because Plasma shows the full representation as the desktop widget (the compact
+  one only when the widget is sized small): the compact representation shows them
+  under the speeds, and the full representation hides the matching sections
+  (header/interface block, graph, session totals, VPN list) — while the panel
+  popup always shows every section. Interface details are fetched while such a
+  section needs them, not only while the popup is open. By default only the
+  interface section and the graph are on (session totals and VPN default off), so
+  a newly placed desktop widget's implicit/preferred size hugs that content
+  (≈378×355) instead of the all-sections size; existing instances keep their
+  stored geometry until resized or re-added.
+  When `showVpnCountry` is on and a VPN is listed, the public IP's country is looked
+  up with `curl` (ipwho.is, HTTPS, 5 s timeout, refreshed every 5 min) and shown as
+  a regional-indicator flag emoji plus country name before the VPN entry, in both
+  the desktop section and the popup; failures simply show no flag. Panel placement
+  is unaffected by the desktop sections.
+- An optional circular activity light sits left of the readouts and blinks with
+  `Kirigami.Theme.positiveTextColor` (green in Breeze) when a sample shows new
+  received/sent bytes; it goes back to a dim idle state when traffic stops.
+- Sizes: `implicitWidth = content row + 2 × horizontalPadding`, `implicitHeight = content
+  row + vertical padding`, so panels can place it without clipping.
 - Tooltip: main text names the active interface, sub text lists download/upload/totals.
 - Context menu action "Open System Monitor" is always available. Left click follows
   `clickAction`: toggle the details popup (panel only; on planar/desktop the popup is

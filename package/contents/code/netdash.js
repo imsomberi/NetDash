@@ -207,6 +207,59 @@ function parseVpnConnections(text) {
 }
 
 // ---------------------------------------------------------------------------
+// VPN exit country (flag)
+// ---------------------------------------------------------------------------
+
+/*
+    Parses a GeoIP JSON reply (ipwho.is by default: {success, country,
+    country_code, ip}; ip-api/ipapi.co spellings are tolerated too).
+    Returns { name, code, ip } with code normalised to upper-case ISO-3166
+    alpha-2, or empty fields when the reply is unusable.
+*/
+function parseGeoInfo(text) {
+    var result = { name: "", code: "", ip: "" };
+    if (typeof text !== "string" || text.length === 0) {
+        return result;
+    }
+    var data;
+    try {
+        data = JSON.parse(text);
+    } catch (e) {
+        return result;
+    }
+    if (!data || data.success === false || data.status === "fail") {
+        return result;
+    }
+    var code = String(data.country_code || data.countryCode || "")
+        .trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(code)) {
+        return result;
+    }
+    result.code = code;
+    result.name = String(data.country || data.country_name || "").trim();
+    result.ip = String(data.ip || data.query || "").trim();
+    return result;
+}
+
+/*
+    Two-letter country code -> flag emoji via regional indicator symbols
+    (e.g. "NL" -> 🇳🇱). Returns "" for anything that is not [A-Z]{2}.
+*/
+function countryFlag(code) {
+    if (typeof code !== "string") {
+        return "";
+    }
+    var clean = code.trim().toUpperCase();
+    if (!/^[A-Z]{2}$/.test(clean)) {
+        return "";
+    }
+    var base = 0x1F1E6; // Regional Indicator Symbol Letter A
+    return String.fromCodePoint(
+        base + (clean.charCodeAt(0) - 65),
+        base + (clean.charCodeAt(1) - 65));
+}
+
+// ---------------------------------------------------------------------------
 // Session usage
 // ---------------------------------------------------------------------------
 

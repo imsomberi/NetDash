@@ -24,6 +24,16 @@ Item {
     property string interfaceIpv4: ""
     property string interfaceMac: ""
     property var vpnConnections: []
+    property string vpnCountryText: ""
+    property bool systemMonitorAvailable: false
+
+    // Section visibility. Always true in the panel popup; on the desktop
+    // (where this full representation is the widget itself) these follow the
+    // desktop-only settings so sections can be hidden there.
+    property bool interfaceSectionVisible: true
+    property bool graphSectionVisible: true
+    property bool sessionSectionVisible: true
+    property bool vpnSectionVisible: true
 
     property string downloadNowText: "\u2014"
     property string uploadNowText: "\u2014"
@@ -59,8 +69,10 @@ Item {
     implicitHeight: contentColumn.implicitHeight + padding * 2
     Layout.minimumWidth: implicitWidth
     Layout.preferredWidth: implicitWidth
+    Layout.maximumWidth: implicitWidth
     Layout.minimumHeight: implicitHeight
     Layout.preferredHeight: implicitHeight
+    Layout.maximumHeight: implicitHeight
 
     onHistoryChanged: chartCanvas.requestPaint()
     onHistoryCapacityChanged: chartCanvas.requestPaint()
@@ -99,13 +111,13 @@ Item {
 
     ColumnLayout {
         id: contentColumn
-        x: popup.padding
-        y: popup.padding
-        width: popup.width - popup.padding * 2
+        anchors.fill: parent
+        anchors.margins: popup.padding
         spacing: Kirigami.Units.largeSpacing
 
         // --- Header + interface details ---
         ColumnLayout {
+            visible: popup.interfaceSectionVisible
             Layout.fillWidth: true
             spacing: Kirigami.Units.smallSpacing
 
@@ -158,7 +170,7 @@ Item {
 
         // --- Connected VPN interfaces ---
         ColumnLayout {
-            visible: popup.vpnConnections.length > 0
+            visible: popup.vpnSectionVisible && popup.vpnConnections.length > 0
             Layout.fillWidth: true
             spacing: Math.round(Kirigami.Units.smallSpacing / 2)
 
@@ -174,9 +186,14 @@ Item {
                 model: popup.vpnConnections
 
                 DetailRow {
-                    labelText: modelData.name === modelData.device
-                        ? modelData.device
-                        : i18n("%1 (%2)", modelData.name, modelData.device)
+                    labelText: {
+                        const base = modelData.name === modelData.device
+                            ? modelData.device
+                            : i18n("%1 (%2)", modelData.name, modelData.device);
+                        return popup.vpnCountryText.length > 0
+                            ? popup.vpnCountryText + " · " + base
+                            : base;
+                    }
                     valueText: modelData.type
                 }
             }
@@ -261,8 +278,12 @@ Item {
         }
 
         // --- Speed history graph ---
+        // Absorbs any extra height the popup container grants beyond the
+        // implicit height, so no dead space collects below the footer button.
         ColumnLayout {
+            visible: popup.graphSectionVisible
             Layout.fillWidth: true
+            Layout.fillHeight: true
             spacing: Kirigami.Units.smallSpacing
 
             RowLayout {
@@ -289,7 +310,8 @@ Item {
 
             Rectangle {
                 Layout.fillWidth: true
-                Layout.preferredHeight: popup.graphHeight
+                Layout.fillHeight: true
+                Layout.minimumHeight: popup.graphHeight
                 color: Kirigami.Theme.alternateBackgroundColor
                 radius: Kirigami.Units.smallSpacing
 
@@ -417,6 +439,7 @@ Item {
 
         // --- Session totals ---
         ColumnLayout {
+            visible: popup.sessionSectionVisible
             Layout.fillWidth: true
             spacing: Math.round(Kirigami.Units.smallSpacing / 2)
 
@@ -444,6 +467,7 @@ Item {
 
         // --- Footer ---
         RowLayout {
+            visible: popup.systemMonitorAvailable
             Layout.fillWidth: true
 
             Item {

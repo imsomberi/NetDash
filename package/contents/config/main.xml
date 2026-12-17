@@ -27,6 +27,9 @@
         <entry name="bold" type="Bool">
             <default>true</default>
         </entry>
+        <entry name="showActivityLight" type="Bool">
+            <default>true</default>
+        </entry>
         <entry name="fontFamily" type="String">
             <default></default>
         </entry>
@@ -53,6 +56,21 @@
         </entry>
         <entry name="clickAction" type="String">
             <default>popup</default>
+        </entry>
+        <entry name="desktopShowInterface" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="desktopShowGraph" type="Bool">
+            <default>true</default>
+        </entry>
+        <entry name="desktopShowSessionTotals" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="desktopShowVpn" type="Bool">
+            <default>false</default>
+        </entry>
+        <entry name="showVpnCountry" type="Bool">
+            <default>true</default>
         </entry>
     </group>
 </kcfg>

@@ -3,6 +3,9 @@
 A small KDE Plasma 6 panel widget that shows the current **download (↓)** and **upload (↑)**
 speed of a network interface, straight from `/proc/net/dev`.
 
+> **Compatibility:** NetDash requires **KDE Plasma 6** and **Qt 6.7 or newer**. It does
+> not support Plasma 5 or Qt 6.6 and older.
+
 Built and verified against Plasma 6.8.4 / Qt 6.12 on CachyOS, following the Plasma 6 /
 Kirigami style guide (theme colors, `Kirigami.Units`, theme font by default, no custom
 painted background).
@@ -10,6 +13,7 @@ painted background).
 ## Features
 
 - Live download/upload rates with automatic unit scaling (`B/s` … `TB/s`, or bits mode).
+- Optional small green activity light that blinks while data is being transferred.
 - **Automatic interface**: follows the kernel default route (`/proc/net/route`), falls back
   to the busiest non-loopback interface. Or pin any interface.
 - Horizontal panel → single row (`↓ 1.2 MB/s  ↑ 300 kB/s`). Vertical panel → stacked
@@ -18,11 +22,17 @@ painted background).
 - **Details popup on click** (default): interface state, IPv4 and hardware address,
   connected VPN interfaces (from NetworkManager's active `vpn`/`wireguard`/`tun`/`tap`
   connections), current speeds, a speed graph for the last minute and download/upload/
-  total usage for this session, plus an *Open System Monitor* button. The click action
-  can be switched to System Monitor directly or to do nothing.
+  total usage for this session, plus an *Open System Monitor* button when
+  `plasma-systemmonitor` is installed. The click action can be switched to System
+  Monitor directly or to do nothing.
 - Stable width in the stacked layout; single-row readouts size to their text so there
   is no large gap between download and upload (tabular figures keep digits aligned).
 - Robust states: missing interface, command failure, counter reset / interface switch.
+- **Desktop placement** shows selected extra details (interface/state, session totals,
+  mini graph, connected VPNs — each toggleable in the Settings *Desktop* section),
+  since the desktop has no details popup; the toggles apply to both the compact
+  readout and the full desktop widget, never to the panel popup. Panel placement is
+  otherwise unchanged.
 
 ## Settings
 
@@ -35,20 +45,30 @@ painted background).
 | Layout | Stacked (two rows) | Stacked puts download above upload with compact values (`↓ 1.2M`); `Single row` and `Automatic (by panel orientation)` are also available |
 | Arrows | on | Show ↓ / ↑ |
 | Text weight | heavier (demi-bold) | |
+| Activity light | on | Small green light that blinks when data is transferred |
 | Font family / size | Plasma theme font | Any installed family, size in pt (0 = theme size) |
 | Horizontal padding | Automatic | Auto = 2 × `smallSpacing` (1 × in vertical panels) |
 | Spacing between readouts / rows | Automatic | Auto = 2 × `smallSpacing` / `smallSpacing / 2` |
 | Download / upload color | Theme | Color button + dialog, reset to theme; custom `#RRGGBB` colors arrow and value |
 | On click | Show details popup | `Show details popup` (toggle the popup), `Open System Monitor`, or `Do nothing` |
+| On the desktop: interface | on | Desktop-only: interface name and state above the speeds |
+| Desktop graph | on | Desktop-only: mini last-minute speed graph under the speeds |
+| Desktop session totals | off | Desktop-only: downloaded/uploaded this session |
+| Desktop VPN | off | Desktop-only: connected VPN connections (section hidden when none) |
+| VPN country flag | on | Shows the VPN exit country's flag (e.g. 🇳🇱 Netherlands) wherever VPNs are listed; needs `curl` + internet, looked up at ipwho.is only while a VPN is connected. Note settings are per widget instance — enable it on each instance if you turn it off |
 
 ## Requirements
 
-- KDE Plasma 6 (developed against Plasma 6.8 / Qt 6.12; the `plasma5support` engine
-  ships with Plasma).
+- **KDE Plasma 6** (developed against Plasma 6.8 / Qt 6.12). Plasma 5 is not supported.
+- **Qt 6.7 or newer** (required; tabular digits use the Qt 6.7+ `font.features`
+  property). Qt 6.6 and older are not supported.
+- The `plasma5support` QML module (normally installed with Plasma 6).
 - `kpackagetool6` for installing/upgrading the package.
 - Optional runtime helpers: `ip` (iproute2) for the popup's IPv4 address, NetworkManager
-  (`nmcli`) for the popup's VPN list, and `plasma-systemmonitor` for the System Monitor
-  action.
+  (`nmcli`) for the popup's VPN list, `plasma-systemmonitor` for the System Monitor
+  action (the popup button is hidden when it is not installed), and `curl` + internet
+  access for the optional VPN country flag (ipwho.is lookup, only while a VPN is
+  connected).
 
 ## Install
 
@@ -81,7 +101,7 @@ package/                     KPackage root (this is what gets installed)
     ├── code/netdash.js      pure logic (parse /proc, pick interface, rates, format)
     ├── config/
     │   ├── config.qml       ConfigModel — Plasma only finds settings at this path
-    │   └── main.xml         KConfigXT schema (15 keys)
+    │   └── main.xml         KConfigXT schema (21 keys)
     └── ui/
         ├── main.qml         PlasmoidItem: data source, state, layout, tooltip, click
         ├── NetDashPopup.qml details popup: interface info, graph, session totals
@@ -123,10 +143,11 @@ Preview/smoke notes:
 
 - `qmllint` reports only the usual plasmoid noise (`KConfigPropertyMap` dynamic keys and
   the Plasma-provided global `i18n()`); `scripts/test.sh` rejects any other finding.
-- `font.features` (tabular digits) needs Qt ≥ 6.7; everything else works on any Qt 6.6+
-  Plasma 6 install. Runtime dependencies: `plasma5support` (ships with Plasma 6),
-  `/proc/net/dev`, `/proc/net/route`, and `sh`/`ip` for the popup's interface details;
-  `plasma-systemmonitor` is only needed for the System Monitor action.
+- `font.features` (tabular digits) requires Qt ≥ 6.7, so NetDash supports only Qt 6.7+
+  on KDE Plasma 6. Runtime dependencies: `plasma5support`, `/proc/net/dev`,
+  `/proc/net/route`, and `sh`/`ip` for the popup's interface details;
+  `plasma-systemmonitor` is only needed for the System Monitor action, and its popup
+  button is hidden when the binary is not installed.
 
 ## Session usage and graph
 
