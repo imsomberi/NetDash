@@ -13,6 +13,9 @@ painted background).
 ## Features
 
 - Live download/upload rates with automatic unit scaling (`B/s` … `TB/s`, or bits mode).
+- Text size scales automatically with the panel thickness (panel height, or width for a
+  vertical panel), so the readout stays proportional as the panel is made larger or
+  smaller.
 - Optional small green activity light that blinks while data is being transferred.
 - **Automatic interface**: follows the kernel default route (`/proc/net/route`), falls back
   to the busiest non-loopback interface. Or pin any interface.
@@ -46,7 +49,7 @@ painted background).
 | Arrows | on | Show ↓ / ↑ |
 | Text weight | heavier (demi-bold) | |
 | Activity light | on | Small green light that blinks when data is transferred |
-| Font family / size | Plasma theme font | Any installed family, size in pt (0 = theme size) |
+| Font family / base size | Plasma theme font | Any installed family; base size in pt (0 = theme size). The readout scales with panel thickness (clamped 6–72 pt) |
 | Horizontal padding | Automatic | Auto = 2 × `smallSpacing` (1 × in vertical panels) |
 | Spacing between readouts / rows | Automatic | Auto = 2 × `smallSpacing` / `smallSpacing / 2` |
 | Download / upload color | Theme | Color button + dialog, reset to theme; custom `#RRGGBB` colors arrow and value |
@@ -107,7 +110,7 @@ package/                     KPackage root (this is what gets installed)
         ├── NetDashPopup.qml details popup: interface info, graph, session totals
         └── ConfigGeneral.qml  settings page (Kirigami.ScrollablePage + FormLayout)
 docs/                        SPEC.md (source of truth), PLAN.md, TASKS.md
-tests/netdash.test.mjs       Node unit tests for netdash.js (36 tests)
+tests/netdash.test.mjs       Node unit tests for netdash.js (41 tests)
 scripts/test.sh              tests + XML/JSON/config-key checks + qmllint
 scripts/install.sh           install or upgrade the package
 scripts/package.sh           build dist/<id>-<version>.plasmoid for the KDE Store

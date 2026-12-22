@@ -308,7 +308,7 @@ Kirigami.ScrollablePage {
 
         QQC2.SpinBox {
             id: fontSizeBox
-            Kirigami.FormData.label: i18n("Font size (pt):")
+            Kirigami.FormData.label: i18n("Base font size (pt):")
             from: 0
             to: 48
             editable: true
@@ -327,6 +327,10 @@ Kirigami.ScrollablePage {
                 }
                 return Math.max(fontSizeBox.from, Math.min(fontSizeBox.to, parsed));
             }
+
+            QQC2.ToolTip.visible: hovered
+            QQC2.ToolTip.delay: Kirigami.Units.toolTipDelay
+            QQC2.ToolTip.text: i18n("Text in the panel scales automatically with the panel height (or width for a vertical panel). This is the base size at a standard panel thickness; 0 uses the Plasma theme font size.")
         }
 
         // --- Geometry ---

@@ -56,6 +56,7 @@ docs/                            SPEC.md, PLAN.md, TASKS.md
 | `Canvas` graph of last ~60 s from a capped history array | No extra QML module dependency; repaints on new samples / theme colors; tuned via `historyCapacity` from `pollInterval` |
 | `textFromValue`-based "Automatic"/"Theme default" spinbox display | `QQC2.SpinBox` has no `suffix`/`specialValueText` (verified at runtime) |
 | `plasma-systemmonitor` launched through a one-shot `executable` source | No process killed on disconnect; no shell needed |
+| Panel font scale = `panelThickness / max(32, 2 × gridUnit)`, clamped 6–72 pt | `panelThickness` is the applet's usable panel height (or width when vertical), which tracks panel thickness inside theme margins; `gridUnit` ties the default reference to the 9 pt theme font's default panel content area; clamping prevents unreadable or oversized text; `fontSize` remains the base size |
 | Tests run JS through `node:vm` after stripping `.pragma library` | Lets Node consume the QML pragma file unchanged |
 
 ## Milestones

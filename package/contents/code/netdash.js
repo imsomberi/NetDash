@@ -559,3 +559,35 @@ function resolveColor(value, fallback) {
     }
     return fallback;
 }
+
+// ---------------------------------------------------------------------------
+// Panel scaling
+// ---------------------------------------------------------------------------
+
+/*
+    Scales a base point size with the panel thickness (height of a horizontal
+    panel, width of a vertical panel) relative to a reference thickness, then
+    clamps it to a readable range. A non-positive thickness (desktop placement
+    or not laid out yet) keeps the unscaled base size.
+*/
+function scaledFontSize(baseSize, panelThickness, referenceThickness, minSize, maxSize) {
+    var base = Number(baseSize);
+    if (!isFinite(base) || base <= 0) {
+        base = 10;
+    }
+    var min = Number(minSize);
+    if (!isFinite(min) || min <= 0) {
+        min = 6;
+    }
+    var max = Number(maxSize);
+    if (!isFinite(max) || max < min) {
+        max = 72;
+    }
+    var result = base;
+    var thickness = Number(panelThickness);
+    var reference = Number(referenceThickness);
+    if (isFinite(thickness) && thickness > 0 && isFinite(reference) && reference > 0) {
+        result = base * thickness / reference;
+    }
+    return Math.max(min, Math.min(max, result));
+}

@@ -13,7 +13,7 @@ and Qt 6.6 or older are not supported.
 
 - Show live download (`↓`) and upload (`↑`) rates for a chosen network interface.
 - Fit naturally in horizontal and vertical panels and on the desktop, following the
-  Plasma 6 / Kirigami style guide.
+  Plasma 6 / Kirigami style guide; readout text scales with the panel thickness.
 - Offer a focused set of settings: interface, units/decimals, layout, font family/size/
   weight, padding & spacing, colors, refresh interval, click action.
 - Be robust: missing interface, counter resets, unreadable `/proc/net/dev`.
@@ -106,7 +106,7 @@ Stored in `contents/config/main.xml`, edited in `contents/ui/ConfigGeneral.qml`.
 | `bold` | Bool | `true` | Demi-bold value text |
 | `showActivityLight` | Bool | `true` | Small green light that blinks while traffic is seen |
 | `fontFamily` | String | `""` | Empty = Plasma theme font; otherwise a family name |
-| `fontSize` | Int | `0` | 0 = Plasma theme font size; otherwise points |
+| `fontSize` | Int | `0` | Base size: 0 = Plasma theme font size; otherwise points. The effective size scales with the panel thickness and is clamped to 6–72 pt |
 | `horizontalPadding` | Int | `-1` | −1 = automatic (`2 × smallSpacing`, or `1 × smallSpacing` in vertical panels); otherwise px |
 | `itemSpacing` | Int | `-1` | Gap between the two readouts; −1 = automatic (`2 × smallSpacing`) |
 | `lineSpacing` | Int | `-1` | Gap between rows when stacked; −1 = automatic (`smallSpacing / 2`) |
@@ -169,6 +169,14 @@ Config UI rules:
   the narrow column does not change width as digits change. The single-row layout sizes
   each value to its text (no worst-case reserve) so the two readouts sit close together.
   All text is `Text.PlainText` with `Layout.alignment: Qt.AlignVCenter`.
+- **Panel-size scaling**: in a horizontal panel the readout font scales with the applet's
+  panel height; in a vertical panel it scales with the panel width. The base size is the
+  configured `fontSize` (or the theme font when 0), scaled by
+  `panelThickness / referencePanelThickness` where the reference is
+  `max(32, 2 × Kirigami.Units.gridUnit)` (~36 px of usable panel height for the default
+  9 pt theme font, matching the default panel content area), and clamped to 6–72 pt.
+  Arrows and values scale together; desktop placement and the details popup keep their
+  normal theme fonts. The pure helper `NetDash.scaledFontSize()` is unit-tested.
 - Layout: `GridLayout` with 2 columns (row mode: `↓ 1.2 MB/s  ↑ 300 kB/s`) or 1 column
   (stacked mode: download above upload, compact tokens). **Stacked is the default**;
   `auto` gives stacked in vertical panels and row in horizontal panels.
@@ -227,5 +235,7 @@ Config UI rules:
    shows interface state/IPv4/MAC, any connected VPN interfaces, current rates, a graph
    of the last ~minute and session downloaded/uploaded/total bytes. `systemmonitor` launches
    System Monitor instead.
-6. `scripts/test.sh` passes: JS unit tests, `qmllint`, XML validation, metadata and
+6. Changing `fontSize` or resizing the panel thickness scales the readout text up and
+   down proportionally (clamped 6–72 pt) without clipping.
+7. `scripts/test.sh` passes: JS unit tests, `qmllint`, XML validation, metadata and
    KPackage layout checks.

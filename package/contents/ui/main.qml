@@ -70,7 +70,7 @@ PlasmoidItem {
         return family.length > 0 ? family : Kirigami.Theme.defaultFont.family;
     }
 
-    readonly property real effectiveFontSize: {
+    readonly property real baseFontSize: {
         const size = Plasmoid.configuration.fontSize ?? 0;
         if (size > 0) {
             return size;
@@ -78,6 +78,36 @@ PlasmoidItem {
         const themeSize = Kirigami.Theme.defaultFont.pointSize;
         return themeSize > 0 ? themeSize : 10;
     }
+
+    // Usable thickness of the panel for this widget: height in horizontal
+    // panels, width in vertical panels (the containment fills the applet cell,
+    // so this tracks the panel thickness minus theme margins). 0 on the desktop
+    // or before the first layout pass.
+    readonly property real panelThickness: {
+        if (Plasmoid.formFactor === PlasmaCore.Types.Vertical) {
+            return root.width;
+        }
+        if (Plasmoid.formFactor === PlasmaCore.Types.Horizontal) {
+            return root.height;
+        }
+        return 0;
+    }
+
+    // Reference thickness for a standard panel with the theme font (~36 px
+    // inside margins with the default 9 pt font; the default panel is
+    // 2.5 × gridUnit tall). gridUnit tracks the theme font and display scale,
+    // so the text scales proportionally across fonts and DPI settings.
+    readonly property real referencePanelThickness: Math.max(32,
+        Kirigami.Units.gridUnit * 2)
+
+    // Text grows and shrinks with the panel thickness; the configured size is
+    // the base at the reference thickness, clamped to 6–72 pt.
+    readonly property real effectiveFontSize: NetDash.scaledFontSize(
+        root.baseFontSize,
+        root.panelThickness,
+        root.referencePanelThickness,
+        6,
+        72)
 
     readonly property int horizontalPadding: {
         const value = Plasmoid.configuration.horizontalPadding ?? -1;

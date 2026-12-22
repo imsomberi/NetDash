@@ -224,3 +224,15 @@ Status legend: `[ ]` todo · `[~]` in progress · `[x]` done & verified
       gauge dial via `QIcon::fromTheme`. A custom SVG shipped inside the package was
       rejected: picker/icon lookup is theme-only, so a package-local name would show
       as missing for KDE Store installs that never run `scripts/install.sh`.
+
+## 23. Text scales with panel size
+- [x] `netdash.js`: `scaledFontSize(baseSize, panelThickness, referenceThickness, min, max)`
+      with guarded inputs and clamping; 2 new unit tests (41 total).
+- [x] `main.qml`: `baseFontSize` (configured size or theme font), `panelThickness`
+      (applet height for horizontal panels, width for vertical; 0 on desktop),
+      `referencePanelThickness = max(32, 2 × gridUnit)` and
+      `effectiveFontSize = scaledFontSize(..., 6, 72)`. Arrows and values share the
+      binding, so both scale together and update live as the panel thickness changes.
+- [x] Desktop/planar placement and the details popup keep their theme fonts.
+- [x] Config label/tooltip clarified: base font size at standard panel thickness; docs
+      updated (SPEC, README, PLAN).

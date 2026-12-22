@@ -23,7 +23,8 @@ const NetDash = new Function(
         " parseGeoInfo, countryFlag," +
         " emptySessionUsage, updateSessionUsage," +
         " appendHistory, historyPeak, pickInterface," +
-        " emptyRateState, updateRates, formatRate, formatRateCompact, formatBytes, resolveColor };",
+        " emptyRateState, updateRates, formatRate, formatRateCompact, formatBytes, resolveColor," +
+        " scaledFontSize };",
 )();
 
 const NBSP = "\u00A0";
@@ -475,4 +476,25 @@ test("resolveColor accepts only #RRGGBB and otherwise returns the fallback", () 
     assert.equal(NetDash.resolveColor(undefined, "fallback"), "fallback");
     const fallback = { name: "theme" };
     assert.equal(NetDash.resolveColor("theme", fallback), fallback);
+});
+
+// ---------------------------------------------------------------------------
+// scaledFontSize
+// ---------------------------------------------------------------------------
+
+test("scaledFontSize scales with panel thickness and clamps to 6–72 pt", () => {
+    assert.equal(NetDash.scaledFontSize(9, 45, 45, 6, 72), 9);
+    assert.equal(NetDash.scaledFontSize(9, 90, 45, 6, 72), 18);
+    assert.equal(NetDash.scaledFontSize(9, 72, 45, 6, 72), 14.4);
+    assert.equal(NetDash.scaledFontSize(9, 20, 45, 6, 72), 6);
+    assert.equal(NetDash.scaledFontSize(9, 500, 45, 6, 72), 72);
+});
+
+test("scaledFontSize keeps the base size without panel thickness and sanitises bad input", () => {
+    assert.equal(NetDash.scaledFontSize(12, 0, 45, 6, 72), 12);
+    assert.equal(NetDash.scaledFontSize(12, -10, 45, 6, 72), 12);
+    assert.equal(NetDash.scaledFontSize(12, 45, 0, 6, 72), 12);
+    assert.equal(NetDash.scaledFontSize(0, 45, 45, 6, 72), 10);
+    assert.equal(NetDash.scaledFontSize("bad", 45, 45, 6, 72), 10);
+    assert.equal(NetDash.scaledFontSize(9, 90, 45, 6, 12), 12);
 });
